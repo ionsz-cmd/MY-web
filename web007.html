@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muhammed Insaf S | Starter Website</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-color: #161b22;
+            --text-color: #e6edf3;
+            --accent: #00e5ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+        body { background: var(--bg-color); color: var(--text-color); line-height: 1.6; }
+        header { text-align: center; padding: 60px 20px; }
+        header h1 { font-size: 2.6rem; color: var(--accent); }
+        header p { margin-top: 8px; opacity: 0.9; }
+        section { max-width: 1100px; margin: 40px auto; padding: 30px; background: var(--card-color); border-radius: 12px; box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+        h2 { color: var(--accent); margin-bottom: 20px; }
+        button { padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; }
+        .danger { background: #ff4d4d; color: #fff; }
+        /* MEDIA */
+        .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .media-card { background: #0b0f14; border-radius: 10px; overflow: hidden; padding-bottom: 10px; }
+        .media-card img { width: 100%; height: 220px; object-fit: cover; }
+        .media-card p { text-align: center; margin: 8px 0; }
+        .card-actions { display: none; justify-content: center; gap: 10px; }
+        /* SKILLS */
+        .skill { margin-bottom: 20px; }
+        .bar { width: 100%; height: 14px; background: #0b0f14; border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #00ff88); }
+        /* ADMIN */
+        #adminPanel { display: none; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .admin-form { display: grid; gap: 10px; margin-bottom: 25px; }
+        input, select { padding: 8px; border-radius: 6px; border: none; }
+        /* CONTACT */
+        .contact a { display: inline-block; margin-right: 20px; color: var(--accent); text-decoration: none; font-weight: bold; }
+        footer { text-align: center; padding: 20px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Muhammed Insaf S</h1>
+    <p>Tech Enthusiast | Gamer | Student</p>
+    <button onclick="adminLogin()">Admin Login</button>
+</header>
+
+<section>
+    <h2>About Me</h2>
+    <p>
+        I am a student and a tech enthusiast with a strong interest in video games and modern technology.
+        I enjoy exploring new games, learning about hardware and software trends, and understanding how
+        technology continues to evolve. This website is a personal starter page created to represent my
+        interests and online presence.
+    </p>
+</section>
+
+<section>
+    <h2>Knowledge</h2>
+    <div id="skills"></div>
+</section>
+
+<section>
+    <h2>Entertainment</h2>
+    <div id="media" class="media-grid"></div>
+</section>
+
+<section class="contact">
+    <h2>Contact</h2>
+    <a href="mailto:insafsiraj2@gmail.com">Gmail</a>
+    <a href="https://www.instagram.com/ins.zaf/?hl=en" target="_blank">Instagram</a>
+</section>
+
+<section id="adminPanel">
+    <button onclick="exitAdmin()" style="margin-bottom:20px;">Back to Main Page</button>
+    <h2>Admin Panel</h2>
+    <div class="admin-form">
+        <h3>Add Media</h3>
+        <select id="mediaType"><option>Game</option><option>Anime</option><option>Movie</option><option>Series</option></select>
+        <input id="mediaName" placeholder="Name">
+        <input id="mediaImage" placeholder="Image URL or filename">
+        <button onclick="addMedia()">Add</button>
+    </div>
+    <div class="admin-form">
+        <h3>Add Skill</h3>
+        <input id="skillName" placeholder="Skill name">
+        <input id="skillLevel" type="number" placeholder="Level (0-100)">
+        <button onclick="addSkill()">Add</button>
+    </div>
+</section>
+
+<footer>© 2026 Muhammed Insaf S</footer>
+
+<script>
+    const ADMIN_PASSWORD = 'monkeydluffy2';
+    let isAdmin = false;
+
+    let media = JSON.parse(localStorage.getItem('media')) || [];
+    let skills = JSON.parse(localStorage.getItem('skills')) || [{ name: 'Subnetting', level: 65 }];
+
+    function adminLogin() {
+        const pass = prompt('Enter admin password');
+        if (pass === ADMIN_PASSWORD) {
+            isAdmin = true;
+            document.getElementById('adminPanel').style.display = 'block';
+            render();
+        } else {
+            alert('Wrong password');
+        }
+    }
+
+    function render() {
+        const mediaDiv = document.getElementById('media');
+        mediaDiv.innerHTML = '';
+        media.forEach((m, i) => {
+            mediaDiv.innerHTML += `
+                <div class="media-card">
+                    <img src="${m.image}" alt="${m.name}">
+                    <p>${m.type}: ${m.name}</p>
+                    <div class="card-actions" style="display:${isAdmin ? 'flex' : 'none'}">
+                        <button class="danger" onclick="deleteMedia(${i})">Delete</button>
+                    </div>
+                </div>`;
+        });
+
+        const skillsDiv = document.getElementById('skills');
+        skillsDiv.innerHTML = '';
+        skills.forEach((s, i) => {
+            skillsDiv.innerHTML += `
+                <div class="skill">
+                    <span>${s.name}</span>
+                    <div class="bar"><div class="bar-fill" style="width:${s.level}%"></div></div>
+                    ${isAdmin ? `<button class="danger" onclick="deleteSkill(${i})">Delete</button>` : ''}
+                </div>`;
+        });
+    }
+
+    function addMedia() {
+        media.push({ type: mediaType.value, name: mediaName.value, image: mediaImage.value });
+        localStorage.setItem('media', JSON.stringify(media));
+        render();
+    }
+
+    function deleteMedia(i) {
+        media.splice(i, 1);
+        localStorage.setItem('media', JSON.stringify(media));
+        render();
+    }
+
+    function addSkill() {
+        skills.push({ name: skillName.value, level: skillLevel.value });
+        localStorage.setItem('skills', JSON.stringify(skills));
+        render();
+    }
+
+    function deleteSkill(i) {
+        skills.splice(i, 1);
+        localStorage.setItem('skills', JSON.stringify(skills));
+        render();
+    }
+
+    render();
+</script>
+
+</body>
+</html>
